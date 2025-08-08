@@ -1,55 +1,73 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import Counter from "./components/counter";
+import ListView from "./components/ListView";
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.js
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [list, setList] = useState([]);
+  const [isAscending, setIsAscending] = useState(true);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
+  // Load saved list from localStorage on mount
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const storedList = localStorage.getItem("numberList");
+      if (storedList) setList(JSON.parse(storedList));
+    }
+  }, []);
+
+  // Save list to localStorage on change
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("numberList", JSON.stringify(list));
+    }
+  }, [list]);
+
+  // Add number if not a duplicate
+  const handleAdd = (number) => {
+    if (!list.includes(number)) {
+      setList([...list, number]);
+    } else {
+      alert("Number already exists in the list!");
+    }
+  };
+
+  const toggleSort = () => setIsAscending(!isAscending);
+
+  const reset = () => setList([]);
+
+  const sortedList = [...list].sort((a, b) => (isAscending ? a - b : b - a));
+  const highest = list.length > 0 ? Math.max(...list) : null;
+  const lowest = list.length > 0 ? Math.min(...list) : null;
+
+  return (
+    <div className="font-sans min-h-screen p-8 pb-20 bg-gradient-to-br from-pink-500 via-purple-600 to-purple-800 text-white flex flex-col justify-center items-center">
+      <main className="flex flex-col gap-8 max-w-4xl w-full items-center text-center">
+        <h1 className="text-4xl font-bold mb-4">MY COUNTER & LISTING APP</h1>
+
+        {/* Your Counter component */}
+        <Counter onAdd={handleAdd} />
+
+        {/* Button container with good spacing, full width on md screens */}
+<div className="flex justify-center gap-8 mt-8 w-full">
+  <button
+    onClick={toggleSort}
+    className="mt-4 mb-4 ml-4 mr-4 px-4 py-4 bg-blue-500 text-white rounded-full hover:bg-blue-700 active:bg-blue-800 transition shadow-md"
+    type="button"
+  >
+    Sort: {isAscending ? "Ascending" : "Descending"}
+  </button>
+  <button
+    onClick={reset}
+    className="mt-4 mb-4 ml-4 mr-4.. px-4 py-4 bg-blue-500 text-white rounded-full hover:bg-blue-700 active:bg-blue-800 transition shadow-md"
+    type="button"
+  >
+    Reset
+  </button>
+</div>
+        {/* ListView component to render the number list */}
+        <ListView list={sortedList} highest={highest} lowest={lowest} />
       </main>
       <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
         <a
